@@ -1,0 +1,12 @@
+image,label,pose,s,dx,dy,chamfer,visible_frac,refused,sift_pts,p_max,pos_b,pos_cascata,top5_cascata
+youtube_10__asiimov,AK-47 | Asiimov,repouso,1.08,-94.0,42.0,5.79,0.81,False,30,0.17,7,7,Jungle Spray / Safari Mesh / Red Laminate / Case Hardened / VariCamo Grey
+youtube_10__bloodsport,AK-47 | Bloodsport,inspecao,0.965,-78.0,-46.0,5.29,1.0,False,67,0.22,20,20,Jungle Spray / Safari Mesh / Slate / Emerald Pinstripe / Predator
+youtube_10__fire_serpent,AK-47 | Fire Serpent,repouso,1.18,-68.0,30.0,3.11,0.74,False,339,0.13,5,5,Predator / Safari Mesh / Jungle Spray / VariCamo Grey / Fire Serpent
+youtube_10__fuel_injector,AK-47 | Fuel Injector,repouso,0.805,27.0,15.0,2.93,1.0,False,186,0.18,7,7,VariCamo Grey / Jungle Spray / Red Laminate / Safari Mesh / Slate
+youtube_10__head_shot,AK-47 | Head Shot,repouso,1.215,104.0,68.0,5.65,0.6,False,270,0.38,1,1,Head Shot / Ice Coaled / Nightwish / Neon Revolution / Case Hardened
+youtube_10__ice_coaled,AK-47 | Ice Coaled,inspecao,0.915,97.0,9.0,4.43,1.0,False,155,0.2,15,15,Jungle Spray / Safari Mesh / Slate / VariCamo Grey / Blue Laminate
+youtube_10__neon_revolution,AK-47 | Neon Revolution,repouso,1.14,-48.0,-17.0,3.84,0.89,False,280,0.32,1,1,Neon Revolution / Safari Mesh / VariCamo Grey / Predator / Fire Serpent
+youtube_10__nightwish,AK-47 | Nightwish,repouso,1.22,4.0,29.0,3.21,0.7,False,195,0.42,1,1,Nightwish / Neon Revolution / Head Shot / Bloodsport / Elite Build
+youtube_10__redline,AK-47 | Redline,tiro,1.19,4.0,19.0,7.14,0.75,False,23,0.12,10,10,VariCamo Grey / Case Hardened / Predator / Bloodsport / Safari Mesh
+youtube_10__vulcan,AK-47 | Vulcan,repouso,0.815,32.0,57.0,5.04,1.0,False,57,0.16,4,5,Bloodsport / Nightwish / Neon Revolution / Head Shot / Vulcan
+ingame__amigo_safari_mesh_01,AK-47 | Safari Mesh,repouso,0.815,10.0,71.0,4.71,1.0,False,285,0.11,2,2,Fire Serpent / Safari Mesh / Red Laminate / VariCamo Grey / Emerald Pinstripe

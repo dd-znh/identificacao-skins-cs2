@@ -1,0 +1,17 @@
+# Visão clássica (roda local, CPU)
+numpy>=1.26,<2.3
+opencv-contrib-python>=4.10,<5
+scikit-image>=0.24
+scikit-learn>=1.5
+scipy>=1.13
+xgboost>=2.1
+imutils
+matplotlib>=3.9
+pandas>=2.2
+tqdm>=4.66
+certifi
+playwright>=1.48   # geração de imagens com o ChainSkins (usa o Google Chrome instalado)
+jupyterlab>=4.2
+
+# Deep learning (Etapa D): instalar separado, no Colab/VLAB
+# fastai torch torchvision

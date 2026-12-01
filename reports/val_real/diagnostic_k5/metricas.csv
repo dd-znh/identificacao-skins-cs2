@@ -1,0 +1,7 @@
+subconjunto,sistema,n,top1,top3,top5,sensitivity,specificity,f1
+todas,B tudo + RF,11,0.8182,0.8182,0.8182,0.8182,0.9909,0.7879
+todas,B + C SIFT posicao (w=0.1),11,0.8182,0.8182,0.8182,0.8182,0.9909,0.7879
+todas,B media de 5 encaixes,11,0.9091,0.9091,1.0000,0.9091,0.9909,0.8788
+escopo,B tudo + RF,11,0.8182,0.8182,0.8182,0.8182,0.9909,0.7879
+escopo,B + C SIFT posicao (w=0.1),11,0.8182,0.8182,0.8182,0.8182,0.9909,0.7879
+escopo,B media de 5 encaixes,11,0.9091,0.9091,1.0000,0.9091,0.9909,0.8788

@@ -1,0 +1,28 @@
+{
+  "modo": "etapa_a",
+  "melhor": [
+    "tudo",
+    "RF"
+  ],
+  "val_maps": [
+    "ar_baggage",
+    "cs_italy",
+    "de_ancient_night",
+    "de_cache",
+    "de_vertigo"
+  ],
+  "train_maps": [
+    "cs_office",
+    "de_ancient",
+    "de_anubis",
+    "de_dust2",
+    "de_inferno",
+    "de_mirage",
+    "de_nuke",
+    "de_overpass",
+    "de_train",
+    "warehouse"
+  ],
+  "n_train": 600,
+  "n_val": 300
+}

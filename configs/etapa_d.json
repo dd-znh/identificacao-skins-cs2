@@ -1,0 +1,28 @@
+{
+  "_comment": "Etapa D: grade de treinos por estágio (src/embedding/sweep.py). Cada configuração roda com todas as seeds. A escolha entre estágios (ex.: qual aumento levar para o estágio arch) é feita na validação (ChainSkins + val_real), nunca no teste; use --set aug=<nível> no sweep para aplicar a escolha.",
+  "defaults": {"epochs_frozen": 3, "epochs": 12, "bs": 32},
+  "seeds": [0, 1, 2],
+  "stages": {
+    "aug": [
+      {"input": "recorte", "arch": "resnet34", "aug": "nenhuma"},
+      {"input": "recorte", "arch": "resnet34", "aug": "geo"},
+      {"input": "recorte", "arch": "resnet34", "aug": "geo_cor"},
+      {"input": "recorte", "arch": "resnet34", "aug": "forte"}
+    ],
+    "arch": [
+      {"input": "recorte", "arch": "resnet18", "aug": "forte"},
+      {"input": "recorte", "arch": "resnet50", "aug": "forte"},
+      {"input": "recorte", "arch": "efficientnet_b0", "aug": "forte"},
+      {"input": "recorte", "arch": "efficientnet_b2", "aug": "forte"}
+    ],
+    "entrada": [
+      {"input": "canonico", "arch": "resnet34", "aug": "nenhuma"},
+      {"input": "canonico", "arch": "resnet34", "aug": "forte"}
+    ],
+    "hparams": [
+      {"input": "recorte", "arch": "resnet34", "aug": "forte", "size": [224, 400]},
+      {"input": "recorte", "arch": "resnet34", "aug": "forte", "epochs_frozen": 1, "epochs": 6},
+      {"input": "recorte", "arch": "resnet34", "aug": "forte", "epochs": 24}
+    ]
+  }
+}

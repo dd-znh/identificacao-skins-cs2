@@ -1,0 +1,27 @@
+{
+  "_comment": "Protótipo: AK-47, 20 skins escolhidas para cobrir os tipos de pintura e incluir pares difíceis. Tipos são classificação manual do grupo (revisar).",
+  "weapon": "AK-47",
+  "seed": 42,
+  "skins": [
+    {"name": "AK-47 | Safari Mesh",        "paint_type": "camo_lisa"},
+    {"name": "AK-47 | Jungle Spray",       "paint_type": "camo_lisa"},
+    {"name": "AK-47 | Predator",           "paint_type": "camo_lisa"},
+    {"name": "AK-47 | VariCamo Grey",      "paint_type": "camo_lisa"},
+    {"name": "AK-47 | Blue Laminate",      "paint_type": "laminado",   "hard_pair": "AK-47 | Red Laminate"},
+    {"name": "AK-47 | Red Laminate",       "paint_type": "laminado",   "hard_pair": "AK-47 | Blue Laminate"},
+    {"name": "AK-47 | Redline",            "paint_type": "linhas",     "hard_pair": "AK-47 | Slate"},
+    {"name": "AK-47 | Slate",              "paint_type": "linhas",     "hard_pair": "AK-47 | Redline"},
+    {"name": "AK-47 | Emerald Pinstripe",  "paint_type": "linhas"},
+    {"name": "AK-47 | Case Hardened",      "paint_type": "padrao_repetido"},
+    {"name": "AK-47 | Elite Build",        "paint_type": "padrao_repetido"},
+    {"name": "AK-47 | Asiimov",            "paint_type": "arte_custom"},
+    {"name": "AK-47 | Vulcan",             "paint_type": "arte_custom"},
+    {"name": "AK-47 | Fire Serpent",       "paint_type": "arte_custom"},
+    {"name": "AK-47 | Neon Revolution",    "paint_type": "arte_custom"},
+    {"name": "AK-47 | Bloodsport",         "paint_type": "arte_custom"},
+    {"name": "AK-47 | Fuel Injector",      "paint_type": "arte_custom"},
+    {"name": "AK-47 | Nightwish",          "paint_type": "arte_custom"},
+    {"name": "AK-47 | Head Shot",          "paint_type": "arte_custom"},
+    {"name": "AK-47 | Ice Coaled",         "paint_type": "arte_custom"}
+  ]
+}

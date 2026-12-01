@@ -1,0 +1,78 @@
+{
+  "n_imagens": 300,
+  "perturbacoes": [
+    [
+      "nenhuma",
+      1.0,
+      0,
+      0,
+      null
+    ],
+    [
+      "desloc 30 px",
+      1.0,
+      30,
+      -20,
+      null
+    ],
+    [
+      "desloc 60 px",
+      1.0,
+      -60,
+      40,
+      null
+    ],
+    [
+      "escala 0,90",
+      0.9,
+      0,
+      0,
+      null
+    ],
+    [
+      "escala 1,10",
+      1.1,
+      0,
+      0,
+      null
+    ],
+    [
+      "escala 0,85 + desloc",
+      0.85,
+      50,
+      30,
+      null
+    ],
+    [
+      "escala 1,15 + desloc",
+      1.15,
+      -50,
+      -30,
+      null
+    ],
+    [
+      "JPEG 30",
+      1.0,
+      0,
+      0,
+      30
+    ]
+  ],
+  "refuse_below": 0.3,
+  "referencia": {
+    "n_train_images": 600,
+    "n_groups_variacao": 30,
+    "std_threshold": 8.0,
+    "area_molde_px": 221486,
+    "area_maos_px": 93661,
+    "area_arma_px": 127825,
+    "frac_maos_no_molde": 0.4229,
+    "frac_std_zero_no_molde": 0.3738,
+    "bbox_molde_xyxy": [
+      897,
+      601,
+      1806,
+      1080
+    ]
+  }
+}

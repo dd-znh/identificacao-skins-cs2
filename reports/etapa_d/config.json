@@ -1,0 +1,9 @@
+{
+  "principal": "recorte | resnet34 | forte | 288x512 | e3+24",
+  "n_treinos": 41,
+  "treinos_principal": [
+    "recorte__resnet34__forte__288x512__e3-24__s0",
+    "recorte__resnet34__forte__288x512__e3-24__s1",
+    "recorte__resnet34__forte__288x512__e3-24__s2"
+  ]
+}

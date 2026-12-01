@@ -1,0 +1,522 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pdfpages}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\graphicspath{{figuras/}{../reports/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+
+% ---------------------------------------------------------------------------
+% LINKS DAS ENTREGAS: preencher antes de gerar o PDF final
+\newcommand{\linkrepo}{https://github.com/dd-znh/identificacao-skins-cs2}
+\newcommand{\linkcheckpoints}{\url{https://github.com/dd-znh/identificacao-skins-cs2/releases/tag/v1.0}}
+\newcommand{\linkslides}{\textcolor{red}{[PREENCHER: link do Google Slides]}}
+\newcommand{\linkvideo}{\textcolor{red}{[PREENCHER: link do vídeo no YouTube]}}
+% ---------------------------------------------------------------------------
+
+\title{\textbf{Identificação automática de skins de CS2\\ a partir de quadros de gameplay}\\[4pt]
+\large Visão computacional clássica e aprendizado profundo}
+\author{Eduardo Achar \and Felipe Murta \and Emanuelle Guse\\[6pt]
+\small Visão Computacional, Reconhecimento de Padrões e Processamento Digital de Imagens\\
+\small Prof.\ Aldo von Wangenheim --- UFSC}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+No jogo Counter-Strike 2 (CS2), as armas podem receber pinturas cosméticas, chamadas \emph{skins}, e o catálogo atual tem mais de 2.000 delas. Quem assiste a uma partida, a uma transmissão ou a um vídeo não tem, no próprio jogo, uma forma de descobrir qual skin está vendo. Este trabalho aborda o problema para um protótipo de 20 skins do fuzil AK-47: a partir de um quadro em primeira pessoa, com a arma em repouso, o sistema devolve as cinco pinturas mais prováveis. Foram desenvolvidas duas soluções. A primeira é uma cascata de visão clássica, que segmenta a arma pelo encaixe de um molde sobre as bordas da imagem, descreve a região com características de cor, forma e textura, classifica com Random Forest e reordena os candidatos pelo casamento de pontos de interesse SIFT. A segunda é uma rede neural convolucional ResNet34, treinada com a biblioteca fast.ai por transferência de aprendizado seguida de ajuste fino. As duas foram treinadas exclusivamente com 600 imagens sintéticas geradas no ChainSkins 3D Viewer, que reproduz os shaders do jogo em WebGL. No conjunto sintético de validação, composto por mapas não vistos no treino, e sob oito perturbações geométricas e de compressão, ambas atingem entre 98\% e 100\% de acerto. Em um conjunto de teste com 20 quadros extraídos de vídeos de terceiros, a CNN acerta 70\% (83\% entre as cinco primeiras posições) e a cascata acerta 40\% (60\%). A diferença concentra-se nas partidas reais, em que a CNN acerta 64\% e a cascata 21\%; em demonstrações controladas dentro do jogo, as duas acertam cinco de seis imagens. Os resultados indicam que a principal dificuldade está na diferença de domínio entre as imagens sintéticas e as imagens reais, e que o aumento de dados é o fator que mais contribui para a generalização da rede.
+\end{abstract}
+
+\vspace{4pt}
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Links do trabalho}\\[2pt]
+\begin{tabular}{@{}ll@{}}
+Código (GitHub) & \url{\linkrepo}\\
+Conjunto de dados & no repositório: \texttt{data/renders/chainskins/} (900 imagens sintéticas e máscaras),\\
+ & \texttt{data/val\_real/} e \texttt{data/test\_real/} (quadros reais e \texttt{labels.csv})\\
+Checkpoints da CNN & \linkcheckpoints\\
+Apresentação & \linkslides\\
+Vídeo & \linkvideo\\
+Pôster & Apêndice~\ref{ap:poster} (arquivo \texttt{docs/poster/poster.pdf})
+\end{tabular}}}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Introdução}
+
+No CS2, cada skin é definida por um conjunto de atributos: o modelo da arma, o \emph{paint kit} (a pintura propriamente dita), o desgaste (um valor contínuo chamado \emph{float}), a semente que posiciona o padrão sobre a arma (\emph{paint seed}), os adesivos aplicados e a presença do contador StatTrak. Algumas skins atingem valores de milhares de dólares no mercado da comunidade, e há interesse genuíno em reconhecer uma pintura vista de passagem. O jogo, no entanto, não oferece esse recurso, e o catálogo é extenso: a base pública utilizada neste trabalho~\cite{csgoapi} contém 2.126 skins distribuídas entre 63 armas e 1.283 padrões de pintura.
+
+\subsection{Objetivo}
+O objetivo é, dado um quadro de gameplay em primeira pessoa, identificar a pintura da arma que o jogador segura. Essa arma, exibida no canto inferior direito da tela, é chamada de \emph{viewmodel}. O sistema deve devolver uma lista ordenada com as cinco skins mais prováveis e, sempre que possível, uma explicação visual da decisão: a região segmentada, a distribuição de cores, os pontos de interesse casados ou um mapa de atenção.
+
+\subsection{Escopo}
+Para tornar o problema tratável no prazo da disciplina, o escopo foi restringido da seguinte forma:
+\begin{itemize}
+\item \textbf{Arma e classes:} apenas a AK-47, com 20 pinturas escolhidas para cobrir diferentes tipos de pintura. Com a arma fixa, o problema reduz-se a classificar o \emph{paint kit}.
+\item \textbf{Lado da arma:} apenas o lado direito, visível quando o jogador usa o viewmodel destro, que é a configuração padrão do jogo. Diversas skins têm arte distinta em cada lado, de modo que considerar os dois lados duplicaria o número efetivo de classes.
+\item \textbf{Pose:} apenas a arma em repouso, isto é, sem disparo, recarga ou animação de inspeção, admitindo pequenas variações de campo de visão e de posição do viewmodel e telas com proporção próxima de 16:9.
+\item \textbf{Desgaste e adesivos:} o desgaste altera a aparência da pintura, mas não é uma saída do sistema; o sistema deve ser robusto a ele. Os adesivos são tratados como oclusão parcial. A semente do padrão não é estimada.
+\end{itemize}
+
+\subsection{Abordagem}
+O trabalho foi construído sobre o material didático disponibilizado pelo professor da disciplina\footnote{\url{https://github.com/awangenh/vision}}, que organiza a área em duas vertentes: a visão computacional clássica, baseada em modelos matemáticos explícitos, e o aprendizado profundo, em que o modelo aprende a representação a partir dos dados. Em consonância com essa organização, o mesmo problema foi resolvido de duas formas, e as duas soluções foram avaliadas sobre o mesmo conjunto de teste e com as mesmas métricas.
+
+A solução clássica tem como ponto de partida o exemplo completo de classificação de logotipos de automóveis apresentado no material, em que características extraídas manualmente alimentam diferentes classificadores, que são então comparados. A esse esquema foram incorporados outros tópicos do conteúdo: limiarização e histogramas no domínio do valor, filtragem e detecção de bordas de Canny, morfologia matemática, componentes conexos, descritores HoG, filtros de Gabor para textura e detectores e descritores de pontos de interesse (SIFT e ORB) com casamento pelo teste de razão de Lowe. A solução de aprendizado profundo segue o exemplo de classificação de imagens com a biblioteca fast.ai, com transferência de aprendizado a partir de uma rede ResNet pré-treinada seguida de ajuste fino, e utiliza ainda os tópicos de EfficientNet e de transformadores visuais (DINOv2) como pontos de comparação.
+
+% ===========================================================================
+\section{Dados}
+
+\subsection{Catálogo de skins}
+Os metadados das skins (nome, índice da pintura, raridade e faixa de desgaste) foram obtidos do projeto ByMykel/CSGO-API~\cite{csgoapi}, que publica o catálogo do jogo em arquivos JSON. As 20 skins do protótipo (Tabela~\ref{tab:skins}) foram selecionadas para cobrir cinco tipos de pintura e incluir, de forma deliberada, pares de difícil distinção, como Blue Laminate e Red Laminate, que compartilham o mesmo desenho com cores diferentes, e Redline e Slate, ambas escuras e com linhas finas.
+
+\begin{table}[H]
+\centering\small
+\caption{As 20 skins do protótipo, agrupadas por tipo de pintura.}
+\label{tab:skins}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Tipo de pintura & Skins \\ \midrule
+Camuflagem lisa & Jungle Spray, Safari Mesh, VariCamo Grey, Predator \\
+Linhas & Slate, Redline, Emerald Pinstripe \\
+Laminado & Red Laminate, Blue Laminate \\
+Padrão repetido & Elite Build, Case Hardened \\
+Arte customizada & Asiimov, Bloodsport, Fire Serpent, Fuel Injector, Head Shot, Ice Coaled, \\
+ & Neon Revolution, Nightwish, Vulcan \\ \bottomrule
+\end{tabular}
+\end{table}
+
+As imagens fornecidas pelo catálogo são ícones de 512$\times$384 pixels, com fundo transparente, que mostram a arma inteira, de perfil, sob iluminação de estúdio. Essas imagens não são adequadas para treino, por dois motivos. Primeiro, a pose é muito diferente da observada no jogo, em que a arma aparece em perspectiva, parcialmente cortada pela borda da tela e com a mão do personagem à frente. Segundo, os ícones mostram o lado esquerdo da arma, oposto ao lado visível no viewmodel destro. Por isso, os ícones são utilizados apenas para ilustrar o resultado.
+
+\subsection{Imagens sintéticas de treino e validação}
+Não foi encontrado nenhum conjunto de dados público com skins rotuladas na perspectiva do viewmodel: os conjuntos disponíveis contêm apenas os ícones do catálogo ou rótulos do tipo de arma, sem a pintura. A captura no próprio jogo exigiria um servidor local com um plugin de skins não autorizado pelas regras de servidores da desenvolvedora, além de um processo manual demorado. Optou-se, então, por gerar as imagens com o ChainSkins 3D Viewer~\cite{chainskins}, um visualizador de código aberto que executa no navegador os shaders do CS2 convertidos para WebGL. Segundo o autor, a composição da pintura, o efeito do desgaste e o posicionamento do padrão seguem as mesmas fórmulas do jogo. O visualizador possui um modo em primeira pessoa e 15 mapas que podem ser usados como fundo.
+
+A geração foi automatizada com a biblioteca Playwright, que controla um navegador a partir de Python. O visualizador é embutido em uma página e recebe comandos por troca de mensagens: carregar uma skin, alterar o desgaste e capturar a imagem. Um efeito colateral favorável foi observado: a captura fornecida pelo visualizador vem em PNG com canal de transparência, e esse canal marca exatamente os pixels da arma e dos braços. Assim, cada imagem gerada acompanha uma máscara de segmentação exata, utilizada para avaliar quantitativamente a etapa de segmentação.
+
+Foram geradas imagens das 20 skins em 15 mapas e com três valores de desgaste (0,03, 0,25 e 0,60, ajustados à faixa permitida de cada skin), com semente fixa e resolução de 1920$\times$1080, totalizando \textbf{900 imagens e 900 máscaras}. A divisão entre treino e validação foi feita por mapa, de modo que a validação meça a capacidade de generalizar para cenários não vistos: 10 mapas (600 imagens) formam o treino e os outros 5 mapas (300 imagens), a validação. A Figura~\ref{fig:amostra} mostra uma imagem de validação de cada skin.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{baseline_classico/amostra_validacao.jpg}
+\caption{As 20 skins do protótipo renderizadas no ChainSkins 3D Viewer, em um dos mapas de validação. A pose do viewmodel é idêntica em todas as imagens; variam apenas a pintura, o desgaste e a iluminação do mapa.}
+\label{fig:amostra}
+\end{figure}
+
+O uso do visualizador impõe limitações que precisam ser consideradas na interpretação dos resultados. A iluminação do mapa não incide sobre a arma da mesma forma que no jogo; o fundo é um vídeo pré-renderizado, sem interface (HUD), outros jogadores ou efeitos visuais; há uma única pose, um único personagem e um único par de luvas; e a semente do padrão é fixa. Existe, portanto, uma diferença de domínio entre as imagens do visualizador e as imagens reais, que só pode ser medida com quadros do jogo.
+
+\subsection{Imagens reais: validação e teste}
+Dois conjuntos de imagens reais foram montados a partir de vídeos de terceiros:
+\begin{itemize}
+\item \textbf{Validação real} (\texttt{data/val\_real/}, 11 imagens): dez quadros extraídos de dez vídeos do YouTube e uma captura de tela feita no jogo por um colaborador. Oito imagens mostram a arma em repouso e três estão fora do escopo (duas durante a animação de inspeção e uma durante um disparo). Este conjunto foi utilizado para adaptar a cascata às imagens reais e para escolher entre configurações da CNN; por esse motivo, seus resultados não são tratados como resultados de teste.
+\item \textbf{Teste} (\texttt{data/test\_real/}, 20 imagens): um quadro de cada skin, extraído de 18 vídeos do YouTube, de clipes da Twitch e do RuTube, todos de canais que não aparecem na validação. Catorze quadros são de partidas, vistos pelo próprio jogador ou por um espectador, e seis são de demonstrações gravadas dentro do jogo (\emph{showcases}). Todos mostram a arma em repouso, em proporção 16:9. Para cada quadro foram registrados o endereço do vídeo, o instante de captura, o canal e estimativas de oclusão e de fração visível da arma.
+\end{itemize}
+As URLs de origem estão listadas no Apêndice~\ref{ap:fontes}. Nenhum parâmetro, modelo ou limiar foi alterado após a observação dos resultados no conjunto de teste.
+
+% ===========================================================================
+\section{Metodologia de avaliação}
+
+\subsection{Métricas}
+Foram utilizadas a acurácia, a sensibilidade (\emph{recall}), a especificidade, a medida F1 e a matriz de confusão, calculadas no módulo comum \texttt{src/eval/metrics.py}. Como a saída do sistema é uma lista ordenada, reporta-se também a acurácia top-$n$ para $n = 1, 3, 5$: a fração de imagens em que a skin correta aparece entre as $n$ primeiras posições. Quando não houver indicação em contrário, ``acerto'' refere-se ao top-1. Os resultados são também separados por tipo de pintura, desgaste e origem da imagem.
+
+\subsection{Protocolo de perturbações}
+Logo no primeiro experimento com a solução clássica, o descritor HoG atingiu 100\% de acerto na validação sintética, mas caiu para 36\% quando a arma foi deslocada 30 pixels na imagem. A explicação é que, como a pose do viewmodel é idêntica em todas as imagens do visualizador, a validação sintética avalia apenas a robustez à mudança de iluminação entre mapas, e não a robustez a variações de posição e escala, que ocorrem no jogo quando o jogador altera o campo de visão ou a posição do viewmodel.
+
+Para medir essa robustez, foi definido um protocolo fixo (\texttt{src/eval/robustness.py}) com oito condições aplicadas às 300 imagens de validação: sem perturbação; deslocamento de 30 e de 60 pixels; mudança de escala para 0,90 e para 1,10; mudança de escala para 0,85 e para 1,15 combinada com deslocamento; e compressão JPEG com qualidade 30, que simula a compressão de vídeo. O mesmo protocolo é aplicado às duas soluções.
+
+\subsection{Recusa de resposta}
+Um sistema desse tipo deve ser capaz de recusar a resposta quando a imagem não permite uma decisão confiável. Na cascata, a recusa é baseada na fração visível da arma estimada pela segmentação (abaixo de 30\%). Na CNN, a recusa é baseada na confiança da rede: a imagem é recusada quando a maior probabilidade atribuída a uma classe é inferior a 0,5. Esse limiar foi fixado antes da avaliação no conjunto de teste.
+
+% ===========================================================================
+\section{Solução clássica em cascata}
+
+A solução clássica é composta por três etapas encadeadas (Figura~\ref{fig:pipeline}). A primeira etapa localiza a arma e a leva a uma pose padronizada, chamada de pose canônica; a segunda descreve a região da arma e produz uma lista ordenada de candidatos; a terceira reordena os cinco primeiros candidatos com base no casamento de pontos de interesse. Cada etapa pode ser executada e avaliada isoladamente e produz artefatos que explicam a decisão.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, font=\small, minimum height=1.3cm, text width=3.1cm, fill=#1!12},
+  arr/.style={-{Stealth[length=2.5mm]}, thick}]
+\node[box=gray] (in) {Quadro 16:9\\(1920$\times$1080)};
+\node[box=blue, right=0.55cm of in] (a) {\textbf{A. Segmentação}\\encaixe do molde sobre as bordas};
+\node[box=orange, right=0.55cm of a] (b) {\textbf{B. Características}\\cor, forma e textura; Random Forest};
+\node[box=green, right=0.55cm of b] (c) {\textbf{C. Pontos de interesse}\\casamento SIFT};
+\node[box=gray, below=0.7cm of c] (out) {Cinco candidatos e explicação};
+\node[box=red, below=0.7cm of a, text width=4.4cm] (d) {\textbf{D. CNN} (ResNet34)\\recorte fixo do canto da tela};
+\draw[arr] (in) -- (a); \draw[arr] (a) -- node[above,font=\scriptsize]{pose} node[below,font=\scriptsize]{canônica} (b);
+\draw[arr] (b) -- node[above,font=\scriptsize]{top-5} (c); \draw[arr] (c) -- (out);
+\draw[arr] (in) |- (d); \draw[arr] (d) -- (out);
+\end{tikzpicture}
+\caption{Visão geral das duas soluções. A cascata clássica (etapas A, B e C) alinha a arma a uma pose canônica, classifica a região e reordena os candidatos. A CNN (etapa D) recebe diretamente um recorte fixo do canto da tela, sem nenhuma etapa clássica.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Etapa A: segmentação por encaixe de molde}
+
+\paragraph{Motivação.} A soma das máscaras de todas as imagens de treino tem o mesmo formato de uma máscara individual, o que confirma que o viewmodel ocupa sempre a mesma posição e o mesmo ângulo. Essa regularidade torna a região de interesse previsível. Contudo, uma região fixa definida em coordenadas da tela deixa de funcionar quando o jogador altera o campo de visão ou a posição do viewmodel, pois a arma aumenta, diminui ou se desloca. A segmentação precisa, portanto, localizar a arma de forma adaptativa.
+
+\paragraph{Remoção das mãos.} Comparando, pixel a pixel, imagens de skins diferentes capturadas no mesmo mapa e com o mesmo desgaste, verificou-se que 43,6\% dos pixels da máscara praticamente não variam entre as skins (desvio padrão inferior a 8 níveis de cinza). Esses pixels correspondem às mãos e às mangas do personagem. Isso significa que quase metade da região descrita pelas características não contém informação sobre a pintura, e que essa região muda no jogo, onde o personagem e as luvas variam. A região das mãos foi então estimada uma única vez, apenas com as imagens de treino, por limiarização do mapa de desvio padrão, seguida de abertura e fechamento morfológicos e da seleção dos maiores componentes conexos. Ela corresponde a 42,3\% do molde e é excluída da região da arma.
+
+\paragraph{Encaixe por casamento de chanfro.} Com as 600 imagens de treino, foi calculado um molde do viewmodel, definido como a máscara obtida por votação majoritária entre as máscaras de treino. Para localizar a arma em uma imagem nova, o procedimento é o seguinte:
+\begin{enumerate}
+\item A imagem é reduzida à metade da resolução e suavizada com um filtro bilateral, que atenua texturas preservando as bordas; em seguida, o detector de Canny extrai o mapa de bordas.
+\item Calcula-se a transformada de distância desse mapa, que associa a cada pixel a distância até a borda mais próxima.
+\item O contorno do molde é testado em diferentes escalas (de 0,80 a 1,20, em torno do centro da tela, que é o efeito produzido pela mudança do campo de visão) e deslocamentos (até 100 pixels em cada direção). Para cada hipótese, mede-se a distância média entre os pontos do contorno e as bordas da imagem, consultando a transformada de distância. Essa medida é conhecida como distância de chanfro: quanto menor, melhor o contorno se ajusta às bordas observadas. A busca é feita primeiro com passos grossos (4 pixels e 0,02 de escala) e depois refinada com passos finos (1 pixel e 0,005).
+\item O molde e a região das mãos são transportados para a posição encontrada, e a região da arma é definida como o molde menos a região das mãos.
+\item A transformação encontrada é invertida, o que leva a arma de volta à pose canônica. É nessa pose que as Etapas B e C trabalham.
+\end{enumerate}
+O casamento de chanfro foi adotado por ser a forma mais direta de comparar um contorno conhecido com um mapa de bordas, e é composto apenas por operações vistas na disciplina: detecção de bordas, transformada de distância e medidas de distância.
+
+\paragraph{Resultados no conjunto sintético.} A Tabela~\ref{tab:seg} apresenta a interseção sobre união (IoU) entre a região da arma estimada e a máscara exata, nas 300 imagens de validação e sob as oito perturbações. O encaixe é comparado com uma região fixa na tela e com um refinamento por superpixels pelo método de Felzenszwalb e Huttenlocher.
+
+\begin{table}[H]
+\centering\small
+\caption{IoU médio da região da arma, sem as mãos, nas 300 imagens de validação.}
+\label{tab:seg}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Perturbação & Região fixa na tela & \textbf{Molde encaixado} & Molde com superpixels \\ \midrule
+Nenhuma & 0,989 & 0,962 & 0,909 \\
+Deslocamento de 30 px & 0,636 & 0,960 & 0,835 \\
+Deslocamento de 60 px & 0,420 & 0,962 & 0,918 \\
+Escala 0,90 & 0,670 & 0,960 & 0,770 \\
+Escala 1,10 & 0,781 & 0,966 & 0,923 \\
+Escala 0,85 com deslocamento & 0,704 & 0,963 & 0,765 \\
+Escala 1,15 com deslocamento & 0,825 & 0,956 & 0,917 \\
+JPEG com qualidade 30 & 0,989 & 0,964 & 0,877 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+O molde encaixado mantém o IoU entre 0,956 e 0,966 em todas as condições, ao passo que a região fixa só funciona na pose exata do visualizador e cai para 0,42 com deslocamento de 60 pixels. O refinamento por superpixels piorou o resultado em todos os casos, porque as regiões tendem a se estender para o fundo, e foi desativado. O encaixe erra por mais de 15 pixels em 4,8\% dos casos, concentrados em mapas com fundos ricos em bordas e em pinturas com contornos internos marcados, que oferecem ao contorno do molde posições alternativas plausíveis. A Figura~\ref{fig:seg} ilustra o resultado.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{segmentacao/exemplos.jpg}
+\caption{Etapa A sob as oito perturbações. Em vermelho, a região da arma; em azul, as mãos removidas; em amarelo, o contorno do molde na posição encontrada.}
+\label{fig:seg}
+\end{figure}
+
+\subsection{Etapa B: características e classificadores}
+Na pose canônica e sem as mãos, a região da arma é descrita por três famílias de características, todas calculadas apenas dentro da máscara:
+\begin{itemize}
+\item \textbf{Cor:} histogramas de matiz, saturação e valor no espaço HSV, que separa a informação de cor da informação de brilho. Além do histograma global, foi definida uma variante por zonas, em que a arma é dividida em três partes ao longo do eixo horizontal (cano, região central com o carregador e coronha), o que acrescenta uma noção aproximada de onde cada cor aparece.
+\item \textbf{Forma:} o histograma de gradientes orientados (HoG), que divide a imagem em células de 12 pixels e registra, em cada célula, a distribuição das orientações das bordas em 9 intervalos, normalizada em blocos de 2$\times$2 células. O HoG descreve a estrutura do desenho e é pouco sensível a variações globais de iluminação.
+\item \textbf{Textura:} as respostas de um banco de 16 filtros de Gabor, com diferentes orientações e frequências, resumidas pela média e pela variância de cada resposta. Os filtros de Gabor respondem a padrões periódicos, como malhas e camuflagens.
+\end{itemize}
+O vetor completo tem 6.444 dimensões. Foram avaliados cinco classificadores, com os mesmos parâmetros do exemplo de referência: k vizinhos mais próximos (kNN), máquina de vetores de suporte (SVM), Random Forest, XGBoost e um perceptron multicamadas (MLP). A lista ordenada de candidatos é obtida das probabilidades estimadas pelo classificador para cada classe.
+
+\begin{table}[H]
+\centering\small
+\caption{Acerto top-1 na validação sintética (300 imagens de 5 mapas não vistos), com a arma alinhada pela Etapa A.}
+\label{tab:etapab}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Características & kNN & SVM & Random Forest & XGBoost & MLP \\ \midrule
+HoG & 0,99 & 0,90 & 0,99 & 0,99 & 0,97 \\
+HSV & 0,52 & 0,47 & 0,84 & 0,73 & 0,48 \\
+Gabor & 0,52 & 0,46 & 0,57 & 0,56 & 0,47 \\
+HSV por zonas e Gabor & 0,57 & 0,53 & 0,91 & 0,86 & 0,54 \\
+\textbf{Todas (HSV, HoG e Gabor)} & 0,93 & 0,89 & \textbf{1,00} & 0,96 & 0,89 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+O Random Forest obteve o melhor resultado em todas as combinações de características (Tabela~\ref{tab:etapab}), e a combinação de todas as características com esse classificador foi adotada na cascata. Três aspectos merecem destaque:
+\begin{itemize}
+\item \textbf{O alto desempenho do HoG decorre da pose fixa.} Como a pose do visualizador não muda, a troca de mapa altera apenas a iluminação, e a normalização por blocos do HoG compensa essa alteração; na prática, o descritor realiza uma comparação direta com a pose de treino. Sem o alinhamento da Etapa A, o acerto do HoG com Random Forest cai de 1,00 para 0,04 sob deslocamento de 60 pixels; com o alinhamento, mantém-se em 0,97. A combinação de todas as características permanece acima de 0,983 nas oito perturbações.
+\item \textbf{A remoção das mãos melhorou todas as características de cor e textura.} O acerto com HSV passou de 0,80 para 0,84 e com Gabor de 0,47 para 0,57, pois os pixels dos braços, iguais em todas as classes, diluíam os histogramas.
+\item \textbf{Os erros da cor ocorrem quando a diferença está no desenho.} As confusões concentram-se nas camuflagens de tons terrosos (Predator, VariCamo Grey e Safari Mesh) e nas pinturas escuras com linhas finas (Emerald Pinstripe). O par Blue Laminate e Red Laminate, que se esperava ser o mais difícil, é separado sem erros, pois as matizes dominantes são opostas.
+\end{itemize}
+
+\subsection{Etapa C: pontos de interesse}
+A Etapa C detecta pontos de interesse SIFT na pose canônica, restritos à região da arma sem as mãos, e os compara com os pontos das imagens de treino; o descritor ORB foi avaliado como alternativa. O SIFT localiza pontos estáveis em diferentes escalas e descreve a vizinhança de cada um por histogramas de orientação de gradientes, o que o torna robusto a mudanças de escala, rotação e iluminação.
+
+O casamento é feito por força bruta: para cada ponto da imagem consultada, buscam-se os dois pontos mais próximos na imagem de referência. Aplica-se então o teste de razão de Lowe, que aceita o casamento apenas quando a distância ao vizinho mais próximo é inferior a 0,8 vezes a distância ao segundo vizinho, descartando correspondências ambíguas. A pontuação de uma skin é o número de casamentos aceitos com a sua melhor imagem de referência. A comparação é feita com cada referência separadamente: se todas as referências de uma skin fossem reunidas em um único conjunto, o primeiro e o segundo vizinhos de um ponto tenderiam a ser o mesmo ponto da arma em dois mapas diferentes, e o teste de razão descartaria justamente as boas correspondências.
+
+Após o teste de razão, três filtros foram comparados: (i) nenhum filtro adicional; (ii) um filtro de posição, que aproveita o alinhamento da Etapa A: como consulta e referência estão na mesma pose canônica, uma correspondência verdadeira deve ligar pontos próximos, e são descartados os casamentos com deslocamento superior a 25 pixels; e (iii) a estimativa de uma homografia pelo método RANSAC, contando apenas as correspondências consistentes com ela. A Etapa C reordena os cinco candidatos da Etapa B pela pontuação
+\begin{equation}
+s = p_B + w \cdot \frac{n}{n_{\max}},
+\end{equation}
+em que $p_B$ é a probabilidade atribuída pela Etapa B, $n$ é o número de casamentos da skin, $n_{\max}$ é o maior número de casamentos entre os cinco candidatos e $w$ é um peso escolhido na validação.
+
+\begin{table}[H]
+\centering\small
+\caption{Complementaridade entre cor e pontos de interesse: acerto top-1 por tipo de pintura na validação sintética. ``Cor'' corresponde a HSV por zonas e Gabor com Random Forest.}
+\label{tab:compl}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Tipo de pintura & Cor & SIFT isolado & Cor e SIFT & Pontos SIFT (média) \\ \midrule
+Camuflagem lisa & 0,72 & 0,98 & 0,98 & 302 \\
+Linhas & 0,82 & 1,00 & 1,00 & 205 \\
+Padrão repetido & 0,90 & 1,00 & 1,00 & 397 \\
+Laminado & 1,00 & 0,90 & 1,00 & 322 \\
+Arte customizada & 1,00 & 0,99 & 0,99 & 797 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados da Tabela~\ref{tab:compl} mostram que cor e pontos de interesse são complementares. Nas pinturas em que a cor falha, como as camuflagens e as pinturas de linhas, o SIFT reconhece o desenho: o acerto da Predator passa de 0,47 para 0,93 e o da Emerald Pinstripe de 0,60 para 1,00. Inversamente, o SIFT opera em tons de cinza e confunde Red Laminate e Blue Laminate, que têm o mesmo desenho e cores diferentes (145 e 148 casamentos, respectivamente), enquanto a cor separa as duas sem erro. A combinação eleva o acerto de 0,91 para 0,99. A Figura~\ref{fig:sift} mostra que os casamentos com a skin errada ocorrem quase exclusivamente na estrutura da arma, comum a todas as skins, como a alça de mira, o ferrolho e a borda do carregador.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{etapa_c/exemplo_predator_vs_predator.jpg}\\[3pt]
+\includegraphics[width=\linewidth]{etapa_c/exemplo_predator_vs_jungle_spray.jpg}
+\caption{Casamentos SIFT de uma imagem de validação da Predator. Acima, com uma referência da própria Predator: os casamentos cobrem o desenho da pintura. Abaixo, com a Jungle Spray, segunda colocada: os poucos casamentos concentram-se na estrutura da arma.}
+\label{fig:sift}
+\end{figure}
+
+\paragraph{Robustez.} O ganho da Etapa C mantém-se nas oito perturbações. A compressão JPEG é a condição que distingue os filtros: a compressão produz blocos de 8$\times$8 pixels com cantos artificiais, que o SIFT detecta e casa por acaso com qualquer referência. Na combinação de cor e SIFT com JPEG de qualidade 30, o acerto é de 0,94 apenas com o teste de razão, de 0,96 com RANSAC e de 0,99 com o filtro de posição. O filtro de posição foi adotado por ser o mais simples e o mais robusto à compressão de vídeo. O sistema completo, com todas as características, Random Forest e SIFT, atinge 0,997 na validação sintética e permanece acima de 0,987 nas oito perturbações.
+
+\subsection{Adaptação às imagens reais}
+Na primeira avaliação com a validação real, a cascata acertou três de dez imagens. A inspeção das sobreposições mostrou que a falha estava na Etapa A: nos erros, o molde ajustava-se a bordas do cenário, e a Etapa B classificava paredes e chão. A análise do encaixe indicou que, no jogo, a arma aparece de 15\% a 20\% maior do que no visualizador e que a distância de chanfro varia pouco em função da escala, permanecendo entre 3 e 7 pixels, contra 1,96 pixel em média nas imagens sintéticas. Em outras palavras, o contorno do molde obtido no visualizador não corresponde ao contorno da arma no jogo em nenhuma escala.
+
+Ampliar a faixa de busca, encaixar apenas o contorno da arma sem os braços e permitir rotações não melhorou o resultado. Entretanto, ao sortear 150 encaixes por imagem e classificar cada um, verificou-se que, entre os dez encaixes de menor distância de chanfro, a skin correta ficava em primeiro lugar em seis das oito imagens em repouso. O encaixe correto estava, portanto, entre os melhores, mas não era necessariamente o primeiro. Com base nessa observação, a Etapa A passou a devolver os cinco melhores encaixes distintos, e a Etapa B passou a calcular a média das probabilidades obtidas nesses cinco encaixes. Essa modificação elevou o acerto na validação real em repouso de três para seis de oito imagens, sem perda na validação sintética (0,997). O número de encaixes foi escolhido com apenas oito imagens e deve ser interpretado com cautela.
+
+Nessa mesma etapa, o escopo da cascata foi restringido à pose de repouso, com a expectativa de que imagens fora dessa pose sejam recusadas.
+
+% ===========================================================================
+\section{Solução com aprendizado profundo}
+
+\subsection{Treinamento}
+A segunda solução é uma rede neural convolucional treinada com a biblioteca fast.ai, a partir de uma rede ResNet pré-treinada na base ImageNet. O treinamento foi realizado em duas fases. Na primeira fase, de transferência de aprendizado, as camadas convolucionais pré-treinadas permanecem congeladas e apenas a nova camada de classificação, com uma saída para cada uma das 20 skins, é treinada. Isso permite que a rede aproveite as representações genéricas aprendidas na ImageNet sem alterá-las enquanto a nova camada ainda é aleatória. Na segunda fase, de ajuste fino, todas as camadas são liberadas e treinadas em conjunto, com taxas de aprendizado menores nas camadas iniciais, para que a rede adapte as representações ao problema específico. Antes de cada fase, a taxa de aprendizado é escolhida com o procedimento de busca da fast.ai, que treina a rede por alguns lotes com taxas crescentes e observa a evolução da perda. A configuração final usa 3 épocas na primeira fase e 24 épocas na segunda, com entropia cruzada como função de perda. O treinamento foi executado no ambiente de GPUs da UFSC (VLAB, NVIDIA DGX H100), em cerca de dois minutos por treino.
+
+O exemplo de referência salva o modelo da época com maior medida F1 na validação. No conjunto sintético, entretanto, a F1 atinge 1,0 na sétima época de ajuste fino e permanece constante, enquanto a perda de validação continua diminuindo; o critério de F1 guardaria um modelo praticamente sem ajuste fino. Por isso, o modelo salvo é o de menor perda de validação.
+
+\subsection{Entrada e aumento de dados}
+Foram comparadas duas formas de entrada. Na entrada por recorte fixo, a rede recebe a região do canto inferior direito da tela compreendida entre 40\% e 100\% da largura e da altura (Figura~\ref{fig:recorte}), sem qualquer etapa clássica; é a única entrada que, em princípio, permite reconhecer a arma fora da pose de repouso. Na entrada canônica, a rede recebe a arma na pose canônica produzida pela Etapa A, com o fundo e as mãos removidos, o que permite medir se o alinhamento clássico auxilia a rede.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{recorte_cnn.jpg}
+\caption{Quadro do conjunto de teste (partida, skin Vulcan). Em amarelo, o recorte fixo fornecido à CNN. Em magenta, a faixa da interface em que o jogo exibe a lista de armas com o nome da skin, discutida na Seção~\ref{sec:discussao}.}
+\label{fig:recorte}
+\end{figure}
+
+O aumento de dados foi organizado em quatro níveis, cada um destinado a cobrir uma parte da diferença observada entre o visualizador e o jogo:
+\begin{itemize}
+\item \textbf{Nenhum:} as imagens são usadas como geradas.
+\item \textbf{Geométrico:} mudanças de escala entre 0,8 e 1,3 com centro aleatório, rotações de até 5 graus e leve distorção de perspectiva, que simulam diferentes campos de visão e posições do viewmodel.
+\item \textbf{Geométrico e fotométrico:} acrescenta variações de brilho, contraste e saturação, que simulam diferenças de iluminação.
+\item \textbf{Forte:} acrescenta compressão JPEG e desfoque, que simulam a compressão de vídeo, e o apagamento de retângulos aleatórios, que simula a oclusão por adesivos e elementos da interface.
+\end{itemize}
+Duas transformações comuns foram deliberadamente excluídas. O espelhamento horizontal produziria a imagem de um viewmodel canhoto, que mostra o outro lado da arma e, em várias skins, uma arte diferente. A alteração de matiz modificaria justamente a informação que distingue Red Laminate de Blue Laminate.
+
+\subsection{Configurações avaliadas}
+Além dos quatro níveis de aumento, foram comparadas as arquiteturas ResNet18, ResNet34 e ResNet50 e as redes EfficientNet-B0 e EfficientNet-B2, as duas formas de entrada e variações do número de épocas e da resolução. Cada configuração foi treinada com três sementes aleatórias, e os resultados são apresentados como médias, totalizando 41 treinos. Como referência sem treinamento, foram também utilizados os vetores de características globais do transformador visual DINOv2, pré-treinado de forma auto-supervisionada, classificando cada imagem pela classe da referência de treino mais próxima.
+
+A escolha entre configurações foi feita na validação real, com uma regra definida antes dos experimentos: maior acerto top-1, com desempate pelo top-5. A validação sintética não foi utilizada para a escolha, pois quase todas as configurações atingem 1,00 nela. A Tabela~\ref{tab:cnn} resume os resultados; a coluna do teste foi calculada após a escolha, sem novo treinamento.
+
+\begin{table}[H]
+\centering\small
+\caption{Acerto top-1 da CNN (média de três sementes) e da referência DINOv2, sem treinamento. Salvo indicação contrária, a entrada é o recorte fixo, a arquitetura é a ResNet34 e o treino tem 3 e 12 épocas.}
+\label{tab:cnn}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lccc@{}}
+\toprule
+Configuração & Sintético (300) & Validação real (11) & Teste (20) \\ \midrule
+Sem aumento de dados & 1,00 & 0,27 & 0,35 \\
+Aumento geométrico & 1,00 & 0,52 & 0,53 \\
+Aumento geométrico e fotométrico & 1,00 & 0,45 & 0,52 \\
+Aumento forte & 1,00 & 0,70 & 0,60 \\ \midrule
+ResNet18, aumento forte & 0,99 & 0,55 & 0,53 \\
+ResNet50, aumento forte & 1,00 & 0,58 & 0,65 \\
+EfficientNet-B0, aumento forte & 1,00 & 0,52 & 0,52 \\
+EfficientNet-B2, aumento forte & 1,00 & 0,48 & 0,52 \\ \midrule
+Entrada canônica, aumento forte (5 encaixes) & 1,00 & 0,48 & 0,60 \\ \midrule
+\textbf{ResNet34, forte, 3 e 24 épocas (escolhida)} & \textbf{1,00} & \textbf{0,70} & \textbf{0,70} \\ \midrule
+DINOv2 ViT-S/14, vizinho mais próximo & 0,97 & 0,36 & 0,25 \\
+DINOv2 ViT-B/14, vizinho mais próximo & 0,86 & 0,00 & 0,15 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados permitem as seguintes conclusões:
+\begin{itemize}
+\item \textbf{Sem aumento de dados, a rede memoriza a pose do visualizador}, de forma análoga ao HoG: acerta todas as imagens sintéticas e apenas 27\% das imagens reais. O aumento de dados é o fator de maior impacto, e o nível forte mais que dobra o acerto nas imagens reais.
+\item \textbf{Redes maiores não trouxeram ganho consistente.} Com apenas 600 imagens sintéticas, a capacidade adicional tende a ser usada para se ajustar ao domínio do visualizador. As diferenças entre configurações vizinhas correspondem a uma ou duas imagens e não permitem estabelecer uma ordenação fina.
+\item \textbf{O DINOv2 sem treinamento tem desempenho baixo nas imagens reais.} O modelo ViT-B/14 atribuiu a mesma classe, Predator, às 11 imagens da validação real. O vetor global descreve a cena como um todo, e a arma ocupa apenas cerca de 17\% do recorte.
+\end{itemize}
+
+\subsection{Análise da atenção com Grad-CAM}
+Para interpretar as decisões da rede, foi utilizado o método Grad-CAM, que combina os mapas de ativação da última camada convolucional, ponderados pelo gradiente da classe prevista, e produz um mapa de calor das regiões que mais contribuíram para a decisão. Utilizando as máscaras exatas do conjunto sintético, mediu-se a fração da atenção atribuída a cada região: a arma ocupa 17,0\% do recorte e recebe 55,7\% da atenção, cerca de 3,3 vezes a sua área; as mãos ocupam 12,5\% e recebem 13,5\%; o fundo ocupa 70,6\% e recebe 30,9\%. A rede, portanto, concentra-se na pintura da arma, e não nos braços ou no cenário. Nas imagens reais (Figura~\ref{fig:gradcam}), a atenção nos acertos situa-se sobre as laterais do corpo da arma e do carregador; nos erros, divide-se entre adesivos, o cenário e regiões da arma encobertas por legendas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{etapa_d/gradcam/recorte__resnet34__forte__288x512__e3-24__s0/gradcam_val_real.jpg}
+\caption{Grad-CAM da CNN escolhida (semente 0) nas 11 imagens da validação real, com a classe prevista, a confiança e a classe correta.}
+\label{fig:gradcam}
+\end{figure}
+
+% ===========================================================================
+\section{Resultados no conjunto de teste}
+
+A Tabela~\ref{tab:final} compara as duas soluções no conjunto de teste, que não foi utilizado em nenhuma decisão de projeto. A cascata corresponde à configuração definida na validação real, com média sobre cinco encaixes; a CNN corresponde à configuração escolhida, com média de três sementes.
+
+\begin{table}[H]
+\centering\small
+\caption{Comparação final: acerto top-1 e, entre parênteses, top-5. Os resultados no conjunto sintético e na validação real são apresentados apenas como referência, pois as escolhas foram feitas com base neles.}
+\label{tab:final}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Sintético & Validação real & \multicolumn{3}{c}{\textbf{Teste}} \\ \cmidrule(l){4-6}
+Solução & (300) & em repouso (8) & todas (20) & partidas (14) & demonstrações (6) \\ \midrule
+Cascata clássica & 0,997 & 0,75 & 0,40 (0,60) & 0,21 (0,50) & 0,83 (0,83) \\
+\textbf{CNN ResNet34} & \textbf{1,000} & \textbf{0,88} & \textbf{0,70 (0,83)} & \textbf{0,64 (0,76)} & 0,83 (1,00) \\
+\quad desvio entre sementes & --- & --- & $\pm$0,10 & $\pm$0,07 & $\pm$0,17 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+A CNN manteve no teste o acerto de 0,70 obtido na validação real, enquanto a cascata caiu de 0,75 (validação real em repouso) para 0,40. A diferença entre as duas soluções concentra-se nas partidas, com 0,64 para a CNN e 0,21 para a cascata. Nas demonstrações gravadas no jogo, mais próximas das imagens do visualizador por não apresentarem interface, adesivos ou fumaça, as duas acertam cinco de seis imagens. A configuração escolhida para a CNN foi também a de melhor desempenho no teste, e o efeito do aumento de dados se repetiu (0,35 sem aumento e 0,70 com aumento forte), o que indica que as escolhas feitas na validação real se mantiveram em dados independentes.
+
+Na análise individual, a CNN acerta 14 das 20 imagens em pelo menos duas das três sementes, e a cascata acerta 8. A única imagem acertada apenas pela cascata é a Safari Mesh do conjunto de demonstrações, que a CNN coloca entre a primeira e a terceira posição. Observou-se também que a Etapa C alterou o primeiro colocado em imagens reais pela primeira vez: as skins Vulcan, Ice Coaled e VariCamo Grey passaram ao primeiro lugar na variante com um único encaixe. Nas partidas, essa variante acertou 5 de 14 imagens, contra 3 de 14 da variante com cinco encaixes; o resultado oficial da cascata, contudo, permanece o da configuração definida antes do teste.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{teste_segmentacao.jpg}
+\caption{Etapa A em quatro imagens de teste (vermelho: arma; azul: mãos), com a posição da classe correta no ranking de cada solução. Na linha superior, imagens corretamente classificadas pelas duas soluções. Na linha inferior, à esquerda, a Redline, com fumaça e encaixe em escala reduzida, que cobre apenas parte da arma; à direita, a Elite Build, em que o molde se ajusta bem à arma e, ainda assim, a classificação falha.}
+\label{fig:teste}
+\end{figure}
+
+\paragraph{Recusa.} Na cascata, a recusa não foi acionada em nenhuma imagem. A fração visível estimada variou de 0,57 a 1,00, pois mede a área do molde encaixado, e não a qualidade do encaixe; além disso, a maior probabilidade do classificador sobrepõe-se entre acertos (0,13 a 0,39) e erros (0,09 a 0,24). Na CNN, com o limiar fixado em 0,5, a rede responde a 82\% das imagens de teste e acerta 73,5\% das respondidas, contra 96\% na validação real. A perda de eficácia deve-se a erros com confiança elevada, como a Elite Build classificada como Slate com probabilidade 0,85. Seria necessário um limiar de 0,9 para que o acerto nas respostas ultrapassasse 95\%, com cobertura de apenas 35\%.
+
+% ===========================================================================
+\section{Discussão}
+\label{sec:discussao}
+
+\paragraph{Diferença entre imagens sintéticas e reais.} As duas soluções superam 98\% de acerto nas imagens sintéticas e sob as perturbações, de modo que o conjunto sintético não as distingue. Como a pose é fixa no visualizador, esse conjunto avalia essencialmente a robustez à iluminação. As diferenças entre as soluções e as causas de seus erros só se manifestam nas imagens reais, sobretudo nas partidas.
+
+\paragraph{O papel da segmentação na cascata.} O alinhamento da Etapa A é o que torna a cascata robusta a deslocamentos e mudanças de escala: sob deslocamento de 60 pixels, o HoG com Random Forest passa de 0,04 de acerto sem alinhamento para 0,97 com alinhamento. Esse alinhamento, porém, pressupõe que a arma no jogo tenha o mesmo contorno da arma no visualizador, o que não se verifica: no jogo a arma é maior, o ângulo é diferente e o braço pertence a outro personagem. A média sobre cinco encaixes atenua o problema, mas não o resolve.
+
+\paragraph{Limitações das características manuais.} A segmentação não explica sozinha o desempenho da cascata. A CNN que recebe a mesma pose canônica produzida pela Etapa A acerta 0,60 no teste, contra 0,40 da cascata. Com o mesmo alinhamento, as características aprendidas com aumento de dados generalizam melhor do que as características manuais de cor, forma e textura. A Elite Build da Figura~\ref{fig:teste} exemplifica esse caso: o molde está corretamente posicionado e, mesmo assim, a classificação falha.
+
+\paragraph{Erros comuns às duas soluções.} As cinco imagens em que ambas as soluções falham são Blue Laminate, Red Laminate, Redline, Elite Build e Case Hardened, que pertencem aos tipos laminado, linhas e padrão repetido. São pinturas com pouco desenho próprio, que nas partidas aparecem escurecidas e frequentemente sob adesivos, elementos da interface, fumaça e compressão. Por tipo de pintura, a cascata acerta cinco de nove artes customizadas e três de quatro camuflagens, mas nenhuma imagem de laminado, linhas ou padrão repetido. É nesses tipos que a renderização do visualizador mais se afasta da aparência no jogo.
+
+\paragraph{Contribuição do aumento de dados.} Sem aumento, a CNN memoriza a pose do visualizador, como o HoG. Cada nível de aumento foi definido a partir de uma diferença observada entre o visualizador e o jogo (escala, iluminação, compressão e oclusão), e o nível mais completo dobrou o acerto nas imagens reais.
+
+\paragraph{Uso do nome da skin exibido na interface.} Em 12 das 14 imagens de partidas, o nome da skin aparece na lista de armas da interface, e essa faixa está contida no recorte fornecido à CNN (Figura~\ref{fig:recorte}). Para verificar se a rede utiliza esse texto, mediu-se com o Grad-CAM a fração da atenção atribuída a essa faixa, que ocupa 8,5\% do recorte. Nas partidas, a média é de 6,6\% (mediana de 4,9\%), inferior à própria área da faixa; nas demonstrações, que não exibem o nome, é de 7,6\%. A atenção na faixa é maior nos erros (7,9\%) do que nos acertos (5,8\%), o oposto do esperado caso a rede lesse o nome, e os valores mais altos, de até 21\%, ocorrem em imagens nas quais o cano ou a coronha da arma invadem a faixa. Em todas as 20 imagens, o mapa de calor concentra-se sobre a pintura (Figura~\ref{fig:gradcamteste}). Além disso, a rede foi treinada apenas com imagens do visualizador, que não possuem interface, e após a redução do recorte o texto passa a ter cerca de 4 pixels de altura. Conclui-se que o acerto nas partidas não decorre da leitura do nome.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{etapa_d/gradcam/recorte__resnet34__forte__288x512__e3-24__s0/gradcam_test.jpg}
+\caption{Grad-CAM da CNN escolhida (semente 0) nas 20 imagens de teste. Tanto nos acertos quanto nos erros, a atenção concentra-se na pintura da arma, e não na faixa da interface à direita, onde aparece o nome da skin.}
+\label{fig:gradcamteste}
+\end{figure}
+
+\paragraph{Explicabilidade.} A cascata oferece explicações diretamente a partir de seus artefatos intermediários: a máscara da arma, os histogramas por zona e os casamentos de pontos de interesse mostram o que fundamentou a decisão. A CNN depende do Grad-CAM, que indica onde a rede concentrou a atenção, mas não o que foi reconhecido nessa região. Em contrapartida, a confiança da CNN separa acertos de erros consideravelmente melhor do que a probabilidade do Random Forest, o que viabiliza um mecanismo de recusa útil, ainda que imperfeito.
+
+% ===========================================================================
+\section{Limitações}
+\begin{itemize}
+\item \textbf{Tamanho do conjunto de teste:} são 20 imagens, uma por skin; cada imagem representa 5 pontos percentuais no total e cerca de 7 pontos nas partidas. A diferença entre as soluções corresponde a seis imagens e é consistente com a validação, mas a amostra ainda é pequena. Três das seis demonstrações provêm do mesmo vídeo.
+\item \textbf{Escolhas baseadas em poucas imagens:} o nível de aumento, a arquitetura, o número de encaixes e o limiar de recusa foram definidos com uma validação real de 11 imagens.
+\item \textbf{Recusa por pose não avaliada:} o conjunto de teste não contém imagens fora do escopo.
+\item \textbf{Escopo restrito:} uma arma, 20 skins, apenas o lado direito e apenas a pose de repouso; a semente do padrão não é estimada e as variações de fase das pinturas Doppler não são distinguidas. Telas com proporção muito diferente de 16:9 provavelmente produzem erros sem recusa.
+\item \textbf{Fonte única de treinamento:} todas as imagens de treino provêm de um único visualizador, com um personagem, uma pose e uma semente. Não foram feitas capturas no próprio jogo, que permitiriam medir diretamente a diferença de domínio.
+\item \textbf{Custo computacional:} a Etapa C leva cerca de 4 segundos por imagem para comparar com as 20 skins; para o catálogo completo, ela só é viável se restrita aos poucos candidatos da Etapa B, como foi feito.
+\end{itemize}
+
+% ===========================================================================
+\section{Uso de ferramentas de inteligência artificial}
+Durante o desenvolvimento do trabalho, foi utilizada a ferramenta Claude Code, assistente de programação baseado em modelos de linguagem da Anthropic, como apoio nas seguintes atividades:
+\begin{itemize}
+\item \textbf{Correções textuais:} revisão da redação do relatório, do pôster e da documentação do código, com foco em clareza, padronização da terminologia e correção gramatical.
+\item \textbf{Correções de código e resolução de erros:} identificação e correção de falhas nos scripts do projeto e de problemas de execução nos ambientes local e de treinamento.
+\item \textbf{Análise do escopo do projeto:} avaliação de ideias e de mudanças de método ou de escopo propostas pelo grupo, utilizada como uma segunda opinião antes da implementação.
+\item \textbf{Figuras:} o diagrama da Figura~\ref{fig:pipeline} e as composições das Figuras~\ref{fig:recorte} e~\ref{fig:teste} foram geradas com o auxílio da ferramenta, a partir das imagens e dos resultados do projeto.
+\end{itemize}
+As decisões de projeto, a escolha dos métodos, a execução dos experimentos e a interpretação dos resultados foram de responsabilidade do grupo, e todos os números apresentados foram obtidos dos experimentos descritos neste relatório.
+
+% ===========================================================================
+\section{Conclusão}
+Foram desenvolvidas e comparadas duas soluções para identificar a pintura de uma AK-47 em quadros de CS2, ambas treinadas exclusivamente com imagens sintéticas. A cascata clássica, baseada no encaixe de um molde sobre as bordas, em características de cor, forma e textura com Random Forest e na reordenação por pontos de interesse SIFT, e a CNN ResNet34 treinada com fast.ai apresentam desempenho próximo de 100\% nas imagens sintéticas e sob perturbações. No conjunto de teste com imagens de terceiros, a CNN acerta 70\% e a cascata 40\%, com a diferença concentrada nas partidas reais.
+
+Na solução clássica, verificou-se que o alinhamento por molde é indispensável para o descritor HoG e que cor e pontos de interesse são complementares, elevando o acerto de 0,91 para 0,99 no conjunto sintético; verificou-se também que o molde obtido no visualizador não representa adequadamente a arma no jogo. Na solução de aprendizado profundo, verificou-se que o aumento de dados, definido a partir das diferenças observadas entre o visualizador e o jogo, é o principal responsável pela generalização, que redes maiores não trazem ganho com 600 imagens e que a rede baseia suas decisões na pintura da arma.
+
+Como trabalhos futuros, propõe-se ampliar o conjunto de teste, com mais imagens por skin e imagens fora do escopo para avaliar a recusa; realizar capturas no próprio jogo, de modo a medir a diferença de domínio e recalcular o molde da segmentação; e aplicar às características clássicas o mesmo aumento de dados utilizado na CNN.
+
+\paragraph{Reprodutibilidade.} O código está organizado por etapa no diretório \texttt{src/} (\texttt{segmentation}, \texttt{color\_texture}, \texttt{keypoints}, \texttt{embedding} e \texttt{eval}), com as configurações e sementes em \texttt{configs/}, os resultados em \texttt{reports/} e o roteiro de treinamento da CNN em \texttt{notebooks/etapa\_d\_vlab.ipynb}. Os pesos da CNN escolhida, para as três sementes, estão disponíveis na versão \texttt{v1.0} do repositório e podem ser carregados com a função \texttt{load\_learner} da fast.ai.
+
+% ===========================================================================
+\begin{thebibliography}{9}\small
+\bibitem{csgoapi} ByMykel. \emph{CSGO-API}: catálogo de itens do Counter-Strike 2 em formato JSON. Disponível em: \url{https://github.com/ByMykel/CSGO-API}. Fonte dos metadados e dos ícones das skins.
+\bibitem{chainskins} ChainSkins. \emph{CS2 3D Viewer}: visualizador de skins do Counter-Strike 2 em WebGL. Disponível em: \url{https://github.com/ChainSkins/cs2-3d-viewer}. Fonte das 900 imagens sintéticas de treino e validação.
+\bibitem{fontes} Vídeos de terceiros no YouTube, na Twitch (via CS2Videos) e no RuTube, utilizados como fonte dos quadros reais de validação e de teste. As URLs individuais estão listadas no Apêndice~\ref{ap:fontes} e nos arquivos \texttt{labels.csv} de \texttt{data/val\_real/} e \texttt{data/test\_real/}.
+\end{thebibliography}
+
+% ===========================================================================
+\appendix
+\section{Fontes das imagens reais}
+\label{ap:fontes}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Origem dos quadros da validação real (\texttt{data/val\_real/youtube\_10}). A décima primeira imagem é uma captura de tela cedida por um colaborador.}
+\begin{tabular}{@{}llp{0.66\linewidth}@{}}
+\toprule
+Skin & Pose & URL \\ \midrule
+Asiimov & repouso & \url{https://www.youtube.com/watch?v=aR2McAr6Geo} \\
+Bloodsport & inspeção & \url{https://www.youtube.com/watch?v=JM8GeUQAE-8} \\
+Fire Serpent & repouso & \url{https://www.youtube.com/watch?v=HW81jgSjS68} \\
+Fuel Injector & repouso & \url{https://www.youtube.com/watch?v=4RaGWYDXBus} \\
+Head Shot & repouso & \url{https://www.youtube.com/watch?v=D5JCLnpXfF0} \\
+Ice Coaled & inspeção & \url{https://www.youtube.com/watch?v=vqye8QJIYyI} \\
+Neon Revolution & repouso & \url{https://www.youtube.com/watch?v=jnqNROCpiaY} \\
+Nightwish & repouso & \url{https://www.youtube.com/watch?v=LCH0s9UZhY0} \\
+Redline & disparo & \url{https://www.youtube.com/watch?v=wkgoK3814TQ} \\
+Vulcan & repouso & \url{https://www.youtube.com/watch?v=kNn2pDJ4LFM} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Origem dos quadros do conjunto de teste (\texttt{data/test\_real}). Todos estão em pose de repouso.}
+\begin{tabular}{@{}llp{0.66\linewidth}@{}}
+\toprule
+Skin & Tipo & URL \\ \midrule
+Jungle Spray & partida & \url{https://rutube.ru/video/8f7dddc215b99a7ceaa0e4e9d30ae1a4/} \\
+Blue Laminate & partida & \url{https://www.youtube.com/watch?v=rzPeVVqdtQI} \\
+Red Laminate & partida & \url{https://www.youtube.com/watch?v=ceMyfSiReZ0} \\
+Redline & partida & \url{https://www.youtube.com/watch?v=o1bdJXftKqk} \\
+Slate & partida & \url{https://www.youtube.com/watch?v=TfvQJiz57Pc} \\
+Case Hardened & partida & \url{https://www.cs2videos.com/watch.php?v=smooya-crispy-ak-47-spray-multi-kill-on-mirage-a-site-faceit-level-10-50} \\
+Elite Build & partida & \url{https://www.youtube.com/watch?v=SRs1B72BzI4} \\
+Asiimov & partida & \url{https://www.youtube.com/watch?v=DYYxgOGKHOU} \\
+Vulcan & partida & \url{https://www.cs2videos.com/watch.php?v=fl0m-insane-180-turn-on-ak-47-spray-on-anubis-cs2-twitch-clip-25} \\
+Fire Serpent & partida & \url{https://www.youtube.com/watch?v=Lkj5rsK-B6A} \\
+Bloodsport & partida & \url{https://www.youtube.com/watch?v=TKx5Y-pdsz8} \\
+Fuel Injector & partida & \url{https://www.youtube.com/watch?v=PWTubQ0jh_E} \\
+Nightwish & partida & \url{https://rutube.ru/video/6d7ae2870a1f654a0d1abc8dd111af46/} \\
+Ice Coaled & partida & \url{https://www.youtube.com/watch?v=bBTPkH-07Ms} \\
+Safari Mesh & demonstração & \url{https://www.youtube.com/watch?v=tnfbpTpe-O4} \\
+Predator & demonstração & \url{https://www.youtube.com/watch?v=A21v4ncx788} \\
+VariCamo Grey & demonstração & \url{https://www.youtube.com/watch?v=UHAzo09iGfM} \\
+Emerald Pinstripe & demonstração & \url{https://www.youtube.com/watch?v=UHAzo09iGfM} \\
+Neon Revolution & demonstração & \url{https://www.youtube.com/watch?v=UHAzo09iGfM} \\
+Head Shot & demonstração & \url{https://www.youtube.com/watch?v=vP5Bkf_zFzI} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pôster}
+\label{ap:poster}
+O pôster apresentado na sessão de pôsteres de 02/12 encontra-se na página seguinte.
+\includepdf[pages=-,fitpaper=false,scale=0.95]{../docs/poster/poster.pdf}
+
+\end{document}

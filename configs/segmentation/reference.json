@@ -1,0 +1,16 @@
+{
+  "n_train_images": 600,
+  "n_groups_variacao": 30,
+  "std_threshold": 8.0,
+  "area_molde_px": 221486,
+  "area_maos_px": 93661,
+  "area_arma_px": 127825,
+  "frac_maos_no_molde": 0.4229,
+  "frac_std_zero_no_molde": 0.3738,
+  "bbox_molde_xyxy": [
+    897,
+    601,
+    1806,
+    1080
+  ]
+}

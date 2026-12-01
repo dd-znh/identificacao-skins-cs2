@@ -1,0 +1,6 @@
+grupo,SIFT sozinho (posição),"cor (HSV zonas + Gabor, RF)",cor + SIFT (w=2),tudo + RF,tudo + RF + SIFT (w=0.1),pontos_sift,pontos_orb
+arte_custom,0.985,1.000,0.993,0.993,0.993,797.000,1397.000
+camo_lisa,0.983,0.717,0.983,1.000,1.000,302.000,759.000
+laminado,0.900,1.000,1.000,1.000,1.000,322.000,809.000
+linhas,1.000,0.822,1.000,1.000,1.000,205.000,570.000
+padrao_repetido,1.000,0.900,1.000,1.000,1.000,397.000,1061.000

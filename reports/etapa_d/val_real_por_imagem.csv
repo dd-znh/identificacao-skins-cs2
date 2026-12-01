@@ -1,0 +1,34 @@
+seed,imagem,fonte,rotulo,pose,posicao,p_max,top3
+0,ingame__amigo_safari_mesh_01,ingame,AK-47 | Safari Mesh,repouso,10,0.31,Case Hardened / VariCamo Grey / Fuel Injector
+0,youtube_10__asiimov,youtube_10,AK-47 | Asiimov,repouso,1,0.92,Asiimov / Predator / Emerald Pinstripe
+0,youtube_10__bloodsport,youtube_10,AK-47 | Bloodsport,inspecao,3,0.319,VariCamo Grey / Redline / Bloodsport
+0,youtube_10__fire_serpent,youtube_10,AK-47 | Fire Serpent,repouso,1,1.0,Fire Serpent / Ice Coaled / Blue Laminate
+0,youtube_10__fuel_injector,youtube_10,AK-47 | Fuel Injector,repouso,1,0.997,Fuel Injector / Slate / Emerald Pinstripe
+0,youtube_10__head_shot,youtube_10,AK-47 | Head Shot,repouso,1,0.953,Head Shot / Neon Revolution / Vulcan
+0,youtube_10__ice_coaled,youtube_10,AK-47 | Ice Coaled,inspecao,1,0.806,Ice Coaled / Blue Laminate / Jungle Spray
+0,youtube_10__neon_revolution,youtube_10,AK-47 | Neon Revolution,repouso,1,0.999,Neon Revolution / Vulcan / Nightwish
+0,youtube_10__nightwish,youtube_10,AK-47 | Nightwish,repouso,1,1.0,Nightwish / Neon Revolution / Bloodsport
+0,youtube_10__redline,youtube_10,AK-47 | Redline,tiro,10,0.87,Asiimov / Slate / Safari Mesh
+0,youtube_10__vulcan,youtube_10,AK-47 | Vulcan,repouso,1,0.781,Vulcan / Neon Revolution / Predator
+1,ingame__amigo_safari_mesh_01,ingame,AK-47 | Safari Mesh,repouso,4,0.428,Fire Serpent / Fuel Injector / Case Hardened
+1,youtube_10__asiimov,youtube_10,AK-47 | Asiimov,repouso,1,0.954,Asiimov / Bloodsport / Red Laminate
+1,youtube_10__bloodsport,youtube_10,AK-47 | Bloodsport,inspecao,6,0.478,Safari Mesh / Slate / Emerald Pinstripe
+1,youtube_10__fire_serpent,youtube_10,AK-47 | Fire Serpent,repouso,1,0.999,Fire Serpent / Vulcan / Fuel Injector
+1,youtube_10__fuel_injector,youtube_10,AK-47 | Fuel Injector,repouso,1,1.0,Fuel Injector / Slate / Vulcan
+1,youtube_10__head_shot,youtube_10,AK-47 | Head Shot,repouso,1,0.984,Head Shot / Fire Serpent / Vulcan
+1,youtube_10__ice_coaled,youtube_10,AK-47 | Ice Coaled,inspecao,1,0.882,Ice Coaled / Blue Laminate / Jungle Spray
+1,youtube_10__neon_revolution,youtube_10,AK-47 | Neon Revolution,repouso,1,1.0,Neon Revolution / Vulcan / Ice Coaled
+1,youtube_10__nightwish,youtube_10,AK-47 | Nightwish,repouso,1,1.0,Nightwish / Neon Revolution / Safari Mesh
+1,youtube_10__redline,youtube_10,AK-47 | Redline,tiro,15,0.284,Predator / Asiimov / Case Hardened
+1,youtube_10__vulcan,youtube_10,AK-47 | Vulcan,repouso,1,0.926,Vulcan / Predator / Safari Mesh
+2,ingame__amigo_safari_mesh_01,ingame,AK-47 | Safari Mesh,repouso,3,0.351,Fuel Injector / Slate / Safari Mesh
+2,youtube_10__asiimov,youtube_10,AK-47 | Asiimov,repouso,1,0.922,Asiimov / Vulcan / Blue Laminate
+2,youtube_10__bloodsport,youtube_10,AK-47 | Bloodsport,inspecao,3,0.287,Safari Mesh / Fire Serpent / Bloodsport
+2,youtube_10__fire_serpent,youtube_10,AK-47 | Fire Serpent,repouso,1,1.0,Fire Serpent / Ice Coaled / Blue Laminate
+2,youtube_10__fuel_injector,youtube_10,AK-47 | Fuel Injector,repouso,1,1.0,Fuel Injector / Asiimov / Slate
+2,youtube_10__head_shot,youtube_10,AK-47 | Head Shot,repouso,1,0.858,Head Shot / Fire Serpent / Vulcan
+2,youtube_10__ice_coaled,youtube_10,AK-47 | Ice Coaled,inspecao,2,0.476,Jungle Spray / Ice Coaled / VariCamo Grey
+2,youtube_10__neon_revolution,youtube_10,AK-47 | Neon Revolution,repouso,1,1.0,Neon Revolution / Vulcan / Blue Laminate
+2,youtube_10__nightwish,youtube_10,AK-47 | Nightwish,repouso,1,1.0,Nightwish / Neon Revolution / Asiimov
+2,youtube_10__redline,youtube_10,AK-47 | Redline,tiro,15,0.412,Asiimov / Bloodsport / Predator
+2,youtube_10__vulcan,youtube_10,AK-47 | Vulcan,repouso,1,0.992,Vulcan / Fire Serpent / Head Shot

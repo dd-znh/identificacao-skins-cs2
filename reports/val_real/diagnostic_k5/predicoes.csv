@@ -1,0 +1,12 @@
+image,label,pose,s,dx,dy,chamfer,visible_frac,refused,sift_pts,p_max,pos_b,pos_cascata,pos_b_k,p_max_k,top5_cascata
+youtube_pose_matched_11__safari_mesh,AK-47 | Safari Mesh,repouso,1.105,-15.0,-1.0,3.58,0.89,False,106,0.28,1,1,1,0.266,Safari Mesh / VariCamo Grey / Jungle Spray / Ice Coaled / Redline
+youtube_pose_matched_11__asiimov,AK-47 | Asiimov,repouso,1.1,-4.0,-20.0,4.3,0.94,False,255,0.15,1,1,1,0.124,Asiimov / Safari Mesh / VariCamo Grey / Jungle Spray / Predator
+youtube_pose_matched_11__vulcan,AK-47 | Vulcan,repouso,1.205,-32.0,-26.0,2.82,0.84,False,598,0.19,1,1,1,0.148,Vulcan / Safari Mesh / VariCamo Grey / Ice Coaled / Jungle Spray
+youtube_pose_matched_11__fire_serpent,AK-47 | Fire Serpent,repouso,1.08,-26.0,-4.0,3.32,0.92,False,529,0.42,1,1,1,0.212,Fire Serpent / Bloodsport / Asiimov / Ice Coaled / Redline
+youtube_pose_matched_11__neon_revolution,AK-47 | Neon Revolution,repouso,1.1,-27.0,-14.0,2.96,0.92,False,429,0.39,1,1,1,0.336,Neon Revolution / Safari Mesh / Fire Serpent / Asiimov / Nightwish
+youtube_pose_matched_11__bloodsport,AK-47 | Bloodsport,repouso,1.085,-6.0,4.0,3.14,0.9,False,461,0.11,6,6,1,0.11,Case Hardened / Ice Coaled / Predator / VariCamo Grey / Red Laminate
+youtube_pose_matched_11__fuel_injector,AK-47 | Fuel Injector,repouso,1.16,-25.0,-9.0,2.28,0.84,False,297,0.36,1,1,1,0.218,Fuel Injector / Jungle Spray / Slate / Red Laminate / Vulcan
+youtube_pose_matched_11__nightwish,AK-47 | Nightwish,repouso,0.805,41.0,60.0,2.54,1.0,False,708,0.14,1,1,1,0.198,Nightwish / VariCamo Grey / Bloodsport / Predator / Asiimov
+youtube_pose_matched_11__head_shot,AK-47 | Head Shot,repouso,0.845,31.0,8.0,2.73,1.0,False,556,0.23,1,1,1,0.242,Head Shot / VariCamo Grey / Neon Revolution / Jungle Spray / Ice Coaled
+youtube_pose_matched_11__ice_coaled,AK-47 | Ice Coaled,repouso,1.2,-58.0,47.0,2.98,0.68,False,335,0.16,9,9,4,0.158,Vulcan / Safari Mesh / Jungle Spray / Fire Serpent / Predator
+youtube_pose_matched_11__redline,AK-47 | Redline,repouso,1.22,-26.0,-33.0,4.12,0.84,False,80,0.25,1,1,1,0.132,Redline / Slate / VariCamo Grey / Ice Coaled / Jungle Spray

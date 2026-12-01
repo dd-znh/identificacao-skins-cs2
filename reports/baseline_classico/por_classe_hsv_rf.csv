@@ -1,0 +1,21 @@
+classe,n,sensibilidade,especificidade,top5,mais_confundida_com,n_confusoes
+AK-47 | VariCamo Grey,15,0.200,0.958,1.000,AK-47 | Safari Mesh,9
+AK-47 | Predator,15,0.333,0.982,0.733,AK-47 | Safari Mesh,8
+AK-47 | Safari Mesh,15,0.533,0.937,1.000,AK-47 | VariCamo Grey,3
+AK-47 | Emerald Pinstripe,15,0.533,1.000,1.000,AK-47 | Slate,4
+AK-47 | Slate,15,0.600,0.961,0.933,AK-47 | VariCamo Grey,4
+AK-47 | Elite Build,15,0.600,1.000,0.933,AK-47 | Blue Laminate,4
+AK-47 | Redline,15,0.667,1.000,1.000,AK-47 | Red Laminate,4
+AK-47 | Jungle Spray,15,0.667,0.996,0.933,AK-47 | Predator,4
+AK-47 | Blue Laminate,15,0.867,0.975,1.000,AK-47 | VariCamo Grey,2
+AK-47 | Asiimov,15,1.000,1.000,1.000,,0
+AK-47 | Red Laminate,15,1.000,0.982,1.000,,0
+AK-47 | Nightwish,15,1.000,1.000,1.000,,0
+AK-47 | Ice Coaled,15,1.000,1.000,1.000,,0
+AK-47 | Head Shot,15,1.000,1.000,1.000,,0
+AK-47 | Fuel Injector,15,1.000,1.000,1.000,,0
+AK-47 | Fire Serpent,15,1.000,1.000,1.000,,0
+AK-47 | Case Hardened,15,1.000,1.000,1.000,,0
+AK-47 | Bloodsport,15,1.000,1.000,1.000,,0
+AK-47 | Neon Revolution,15,1.000,1.000,1.000,,0
+AK-47 | Vulcan,15,1.000,0.996,1.000,,0

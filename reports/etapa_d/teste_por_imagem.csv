@@ -1,0 +1,61 @@
+seed,imagem,fonte,rotulo,pose,posicao,p_max,top3
+0,gameplay__jungle_spray,gameplay,AK-47 | Jungle Spray,repouso,1,0.857,Jungle Spray / Emerald Pinstripe / Slate
+0,gameplay__blue_laminate,gameplay,AK-47 | Blue Laminate,repouso,6,0.462,Vulcan / Emerald Pinstripe / Jungle Spray
+0,gameplay__red_laminate,gameplay,AK-47 | Red Laminate,repouso,5,0.802,Asiimov / Neon Revolution / Vulcan
+0,gameplay__redline,gameplay,AK-47 | Redline,repouso,9,0.854,Neon Revolution / Vulcan / Red Laminate
+0,gameplay__slate,gameplay,AK-47 | Slate,repouso,1,0.491,Slate / Asiimov / Emerald Pinstripe
+0,gameplay__case_hardened,gameplay,AK-47 | Case Hardened,repouso,12,0.321,Jungle Spray / Slate / Emerald Pinstripe
+0,gameplay__elite_build,gameplay,AK-47 | Elite Build,repouso,9,0.796,Slate / Emerald Pinstripe / VariCamo Grey
+0,gameplay__asiimov,gameplay,AK-47 | Asiimov,repouso,1,0.983,Asiimov / Vulcan / Emerald Pinstripe
+0,gameplay__vulcan,gameplay,AK-47 | Vulcan,repouso,1,0.513,Vulcan / Slate / Asiimov
+0,gameplay__fire_serpent,gameplay,AK-47 | Fire Serpent,repouso,1,0.892,Fire Serpent / Emerald Pinstripe / Asiimov
+0,gameplay__bloodsport,gameplay,AK-47 | Bloodsport,repouso,1,0.863,Bloodsport / Fire Serpent / Slate
+0,gameplay__fuel_injector,gameplay,AK-47 | Fuel Injector,repouso,1,0.998,Fuel Injector / Slate / Asiimov
+0,gameplay__nightwish,gameplay,AK-47 | Nightwish,repouso,1,0.979,Nightwish / Neon Revolution / Vulcan
+0,gameplay__ice_coaled,gameplay,AK-47 | Ice Coaled,repouso,1,0.845,Ice Coaled / Jungle Spray / Safari Mesh
+0,in_game_showcase__safari_mesh,in_game_showcase,AK-47 | Safari Mesh,repouso,3,0.429,Emerald Pinstripe / VariCamo Grey / Safari Mesh
+0,in_game_showcase__predator,in_game_showcase,AK-47 | Predator,repouso,1,0.662,Predator / Case Hardened / Safari Mesh
+0,in_game_showcase__varicamo_grey,in_game_showcase,AK-47 | VariCamo Grey,repouso,1,0.615,VariCamo Grey / Jungle Spray / Head Shot
+0,in_game_showcase__emerald_pinstripe,in_game_showcase,AK-47 | Emerald Pinstripe,repouso,1,0.513,Emerald Pinstripe / Slate / Jungle Spray
+0,in_game_showcase__neon_revolution,in_game_showcase,AK-47 | Neon Revolution,repouso,1,0.458,Neon Revolution / Head Shot / Vulcan
+0,in_game_showcase__head_shot,in_game_showcase,AK-47 | Head Shot,repouso,1,0.998,Head Shot / Vulcan / Nightwish
+1,gameplay__jungle_spray,gameplay,AK-47 | Jungle Spray,repouso,1,0.456,Jungle Spray / Asiimov / Safari Mesh
+1,gameplay__blue_laminate,gameplay,AK-47 | Blue Laminate,repouso,12,0.233,Emerald Pinstripe / Vulcan / Asiimov
+1,gameplay__red_laminate,gameplay,AK-47 | Red Laminate,repouso,1,0.33,Red Laminate / Asiimov / Fire Serpent
+1,gameplay__redline,gameplay,AK-47 | Redline,repouso,5,0.832,Neon Revolution / Asiimov / Red Laminate
+1,gameplay__slate,gameplay,AK-47 | Slate,repouso,1,0.647,Slate / Asiimov / Predator
+1,gameplay__case_hardened,gameplay,AK-47 | Case Hardened,repouso,7,0.557,Safari Mesh / Head Shot / Jungle Spray
+1,gameplay__elite_build,gameplay,AK-47 | Elite Build,repouso,8,0.873,Slate / Emerald Pinstripe / Safari Mesh
+1,gameplay__asiimov,gameplay,AK-47 | Asiimov,repouso,1,0.959,Asiimov / Bloodsport / Predator
+1,gameplay__vulcan,gameplay,AK-47 | Vulcan,repouso,1,0.781,Vulcan / Asiimov / Fire Serpent
+1,gameplay__fire_serpent,gameplay,AK-47 | Fire Serpent,repouso,1,0.985,Fire Serpent / Emerald Pinstripe / Vulcan
+1,gameplay__bloodsport,gameplay,AK-47 | Bloodsport,repouso,1,0.959,Bloodsport / Fire Serpent / Ice Coaled
+1,gameplay__fuel_injector,gameplay,AK-47 | Fuel Injector,repouso,1,0.998,Fuel Injector / Case Hardened / Fire Serpent
+1,gameplay__nightwish,gameplay,AK-47 | Nightwish,repouso,1,0.914,Nightwish / Safari Mesh / Emerald Pinstripe
+1,gameplay__ice_coaled,gameplay,AK-47 | Ice Coaled,repouso,1,0.891,Ice Coaled / Fire Serpent / Safari Mesh
+1,in_game_showcase__safari_mesh,in_game_showcase,AK-47 | Safari Mesh,repouso,1,0.354,Safari Mesh / Emerald Pinstripe / Vulcan
+1,in_game_showcase__predator,in_game_showcase,AK-47 | Predator,repouso,1,0.702,Predator / Case Hardened / Safari Mesh
+1,in_game_showcase__varicamo_grey,in_game_showcase,AK-47 | VariCamo Grey,repouso,1,0.704,VariCamo Grey / Safari Mesh / Jungle Spray
+1,in_game_showcase__emerald_pinstripe,in_game_showcase,AK-47 | Emerald Pinstripe,repouso,1,0.604,Emerald Pinstripe / Asiimov / Slate
+1,in_game_showcase__neon_revolution,in_game_showcase,AK-47 | Neon Revolution,repouso,1,0.964,Neon Revolution / Vulcan / Safari Mesh
+1,in_game_showcase__head_shot,in_game_showcase,AK-47 | Head Shot,repouso,1,0.995,Head Shot / Ice Coaled / Vulcan
+2,gameplay__jungle_spray,gameplay,AK-47 | Jungle Spray,repouso,1,0.34,Jungle Spray / Nightwish / Slate
+2,gameplay__blue_laminate,gameplay,AK-47 | Blue Laminate,repouso,10,0.437,Asiimov / Vulcan / Red Laminate
+2,gameplay__red_laminate,gameplay,AK-47 | Red Laminate,repouso,2,0.819,Asiimov / Red Laminate / Vulcan
+2,gameplay__redline,gameplay,AK-47 | Redline,repouso,12,0.534,Neon Revolution / Fire Serpent / Red Laminate
+2,gameplay__slate,gameplay,AK-47 | Slate,repouso,2,0.563,Asiimov / Slate / Red Laminate
+2,gameplay__case_hardened,gameplay,AK-47 | Case Hardened,repouso,15,0.932,Jungle Spray / Ice Coaled / Head Shot
+2,gameplay__elite_build,gameplay,AK-47 | Elite Build,repouso,4,0.882,Slate / VariCamo Grey / Asiimov
+2,gameplay__asiimov,gameplay,AK-47 | Asiimov,repouso,1,0.989,Asiimov / Vulcan / VariCamo Grey
+2,gameplay__vulcan,gameplay,AK-47 | Vulcan,repouso,1,0.998,Vulcan / Asiimov / Slate
+2,gameplay__fire_serpent,gameplay,AK-47 | Fire Serpent,repouso,1,0.985,Fire Serpent / Vulcan / Asiimov
+2,gameplay__bloodsport,gameplay,AK-47 | Bloodsport,repouso,1,0.921,Bloodsport / Asiimov / Vulcan
+2,gameplay__fuel_injector,gameplay,AK-47 | Fuel Injector,repouso,1,1.0,Fuel Injector / Safari Mesh / Blue Laminate
+2,gameplay__nightwish,gameplay,AK-47 | Nightwish,repouso,1,1.0,Nightwish / Neon Revolution / Vulcan
+2,gameplay__ice_coaled,gameplay,AK-47 | Ice Coaled,repouso,1,0.813,Ice Coaled / Fire Serpent / Jungle Spray
+2,in_game_showcase__safari_mesh,in_game_showcase,AK-47 | Safari Mesh,repouso,2,0.545,Slate / Safari Mesh / Jungle Spray
+2,in_game_showcase__predator,in_game_showcase,AK-47 | Predator,repouso,1,0.991,Predator / Safari Mesh / Case Hardened
+2,in_game_showcase__varicamo_grey,in_game_showcase,AK-47 | VariCamo Grey,repouso,1,0.528,VariCamo Grey / Jungle Spray / Slate
+2,in_game_showcase__emerald_pinstripe,in_game_showcase,AK-47 | Emerald Pinstripe,repouso,3,0.567,Asiimov / Slate / Emerald Pinstripe
+2,in_game_showcase__neon_revolution,in_game_showcase,AK-47 | Neon Revolution,repouso,1,0.989,Neon Revolution / Jungle Spray / Nightwish
+2,in_game_showcase__head_shot,in_game_showcase,AK-47 | Head Shot,repouso,1,1.0,Head Shot / Vulcan / Ice Coaled

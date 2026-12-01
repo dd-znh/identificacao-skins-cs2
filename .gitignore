@@ -1,0 +1,39 @@
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Dados brutos e grandes (ficam fora do git; compartilhar via Drive)
+data/**
+!data/**/
+!data/**/.gitkeep
+!data/test_real/labels.csv
+!data/test_real/README.md
+!data/test_real/gameplay/labels.csv
+!data/test_real/in_game_showcase/labels.csv
+!data/test_real/*/images/
+!data/test_real/*/images/**
+!data/val_real/youtube_10/
+!data/val_real/youtube_10/README.md
+!data/val_real/youtube_10/labels.csv
+!data/val_real/youtube_10/images/
+!data/val_real/youtube_10/images/**
+!data/val_real/ingame/
+!data/val_real/ingame/labels.csv
+!data/val_real/ingame/images/
+!data/val_real/ingame/images/**
+
+# Modelos e checkpoints (link no relatório, não no git)
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+
+# Segredos
+.env
+*.key
+# Exceção decidida pelo grupo (05/11): as imagens geradas do ChainSkins vão para o repo (284 MB),
+# porque regerar depende do site continuar no ar
+!data/renders/chainskins/**

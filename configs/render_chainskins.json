@@ -1,0 +1,18 @@
+{
+  "_comment": "Geração de prints em primeira pessoa com o ChainSkins 3D Viewer. Skins vêm do manifest do protótipo. Mapas de validação ficam fora do treino (split por mapa).",
+  "manifest": "data/catalog/manifest_prototype_ak47.json",
+  "weapon_def": 7,
+  "out_dir": "data/renders/chainskins",
+  "viewport": [1920, 1080],
+  "maps_train": ["de_mirage", "de_dust2", "de_inferno", "de_nuke", "de_overpass", "de_ancient", "de_anubis", "de_train", "cs_office", "warehouse"],
+  "maps_val": ["de_vertigo", "de_cache", "cs_italy", "de_ancient_night", "ar_baggage"],
+  "floats": [0.03, 0.25, 0.6],
+  "seeds": [1],
+  "jpeg_quality": 92,
+  "wait": {
+    "after_load_s": 2.5,
+    "after_set_s": 1.5,
+    "load_timeout_s": 90,
+    "between_skins_s": 1.0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "lowe_ratio": 0.8,
+  "top_k": 5,
+  "weights": [
+    0.0,
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    1000.0
+  ],
+  "b_models": {
+    "tudo_RF": [
+      "tudo",
+      "RF"
+    ],
+    "cor_RF": [
+      "hsv_zonas+gabor",
+      "RF"
+    ]
+  },
+  "tempo_por_consulta_20_skins_s": {
+    "sift": 4.077615120410919,
+    "orb": 21.74736246585846
+  },
+  "pontos_medios": {
+    "sift": 521.7866666666666,
+    "orb": 1052.9566666666667
+  },
+  "n_referencias": 600,
+  "n_val": 300
+}
